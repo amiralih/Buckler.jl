@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+PKG_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+
+exec julia --startup-file=no --project="$PKG_DIR" -e 'using Buckler; exit(Buckler.cli_main(ARGS))' -- "$@"
