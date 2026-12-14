@@ -95,7 +95,7 @@ Given a flat lipid bilayer in a rectangular box $(L_x, L_y, L_z)$ and a target c
 2. **Sine Buckle Curve:** The buckled midplane follows one full periodic wave with its peak centered at $x' = L_x' / 2$:
    $$z(x') = z_{\text{mid}} - A \cos\!\left(\frac{2\pi x'}{L_x'}\right).$$
    The unique amplitude $A \ge 0$ is solved numerically (`QuadGK` + `Roots`) so that the total arc length over $[0, L_x']$ equals $L_x$. Each lipid's $x_c$ is mapped to $x'$ by inverting the arc-length integral $s(x') = x_c$, giving the new projection point $\mathbf{p}' = (x', y_c, z(x'))$.
-3. **Rigid Rotation & Placement:** Each lipid is rotated around $\mathbf{p}$ by $R_y(-\theta)$, where $\theta = \operatorname{atan}(dz/dx')$, aligning $\mathbf{c} - \mathbf{p}$ with the local upward normal (upper leaflet) or downward normal (lower leaflet), and translated to $\mathbf{p}'$.
+3. **Rigid Rotation & Placement:** Each lipid is rotated around $\mathbf{p}$ by $R_y(-\theta)$, where $\theta = \arctan(dz/dx')$, aligning $\mathbf{c} - \mathbf{p}$ with the local upward normal (upper leaflet) or downward normal (lower leaflet), and translated to $\mathbf{p}'$.
 4. **Final Centering & Wrapping:** All buckled atoms are centered in Z around $L_z^{\text{out}} / 2$ (expanding $L_z^{\text{out}}$ with a warning if needed to fit every atom) and wrapped into the new periodic X and Y boundaries $[0, L_x') \times [0, L_y)$.
 
 ## Running Tests
