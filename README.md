@@ -10,13 +10,29 @@ From the Julia Pkg REPL (`]`):
 pkg> add https://github.com/amiralih/Buckler.jl
 ```
 
-To install the `buckler` command-line tool (Julia 1.12+, requires `~/.julia/bin` on `PATH`):
+### Command-Line Tool (`buckler`)
+
+**Option 1 — Julia 1.12+ Pkg App (recommended):**
 
 ```julia
 pkg> app add https://github.com/amiralih/Buckler.jl
 ```
 
-Alternatively, you can run `bin/buckler` directly from a cloned copy of the repository.
+This installs the `buckler` binary at `~/.julia/bin/buckler`. Add `~/.julia/bin` to your `PATH` (for example, `export PATH="$HOME/.julia/bin:$PATH"` in `~/.bashrc` or `~/.zshrc`) to run `buckler` from anywhere.
+
+**Option 2 — Direct script from a cloned repo (Julia 1.10+):**
+
+The executable wrapper script is located at `bin/buckler` inside the repository. Run it directly:
+
+```bash
+/path/to/Buckler.jl/bin/buckler flat.gro buckled.gro 0.9
+```
+
+Or symlink it onto your `PATH` (e.g. `~/.local/bin`):
+
+```bash
+ln -s /path/to/Buckler.jl/bin/buckler ~/.local/bin/buckler
+```
 
 ## Usage
 
