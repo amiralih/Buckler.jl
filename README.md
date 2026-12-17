@@ -2,7 +2,7 @@
 
 A Julia package and CLI tool for:
 1. **Buckling** a flat lipid bilayer `.gro` file onto a periodic sine wave along X.
-2. **Measuring membrane curvature** at an amphipathic helix across one or more buckled-membrane `.xtc` trajectories (Martini coarse-grained or all-atom).
+2. **Measuring membrane curvature** at a peptide across one or more buckled-membrane `.xtc` trajectories (Martini coarse-grained or all-atom).
 
 ## Installation
 
@@ -53,7 +53,7 @@ write_gro("buckled.gro", buckled)
 
 Input `.gro` files should contain only lipids in a rectangular box (velocities are ignored).
 
-### 2. Measure Curvature at an Amphipathic Helix
+### 2. Measure Curvature at a Peptide
 
 **CLI:**
 
@@ -96,22 +96,19 @@ Given box lengths $(L_x, L_y, L_z)$ and compression fraction $f \in (0, 1]$ ($L_
 3. Rigidly rotates each lipid by $\theta = \arctan(dz/dx')$ to align with its leaflet normal and translates it onto the buckle.
 4. Centers the buckled membrane at $L_z/2$ (expanding $L_z$ with a warning if needed) and wraps X/Y into periodic boundaries.
 
-### Helix Curvature Analysis
+### Peptide Curvature Analysis
 
 Supports both Martini (`BB` backbone + acyl-chain beads) and all-atom (`CA` backbone + lipid acyl-chain carbons) `.pdb` topologies. For each frame across all input `.xtc` trajectories:
 
 1. Slices the box along X into $N$ bins (default: closest integer to $L_x$ in nm) and computes the Z-PBC-unwrapped average Z of all lipid acyl-chain beads/atoms at each bin center.
-2. Fits a periodic truncated Fourier series (default $K = 3$ harmonics) to the binned profile:
+2. Fits a periodic truncated Fourier series (default $K = 3$ harmonics) to the binned profile.
+3. Locates the peptide midpoint $(x_h, z_h)$ from the middle residue's backbone atom (odd residue count) or periodic midpoint of the two middle residues' backbone atoms (even residue count), and finds the closest point $(x_c, z(x_c))$ on the fitted curve in direct X–Z plane distance.
+4. Evaluates the upper-leaflet signed curvature $\kappa(x_c)$ in $\text{nm}^{-1}$ (crest $> 0$, trough $< 0$) and writes one value per line to the output file.
 
-   ```math
-   z(x) = a_0 + \sum_{k=1}^{K} \left(a_k \cos\frac{2\pi k x}{L_x} + b_k \sin\frac{2\pi k x}{L_x}\right)
-   ```
+$$
+z(x) = a_0 + \sum_{k=1}^{K} \left(a_k \cos\frac{2\pi k x}{L_x} + b_k \sin\frac{2\pi k x}{L_x}\right)
+$$
 
-3. Locates the peptide midpoint $(x_h, z_h)$ from the middle residue's backbone atom (odd residue count) or periodic midpoint of the two middle residues' backbone atoms (even residue count), and finds the closest point $(x^{\ast}, z(x^{\ast}))$ on the fitted curve in direct X–Z plane distance.
-4. Evaluates the upper-leaflet signed curvature in $\text{nm}^{-1}$ (crest $> 0$, trough $< 0$):
-
-   ```math
-   \kappa(x^{\ast}) = \frac{-z''(x^{\ast})}{\left(1 + z'(x^{\ast})^2\right)^{3/2}}
-   ```
-
-   and writes one value per line to the output file.
+$$
+\kappa(x_c) = \frac{-z''(x_c)}{\left(1 + z'(x_c)^2\right)^{3/2}}
+$$
