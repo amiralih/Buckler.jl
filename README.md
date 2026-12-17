@@ -36,8 +36,6 @@ This installs `buckler` at `~/.julia/bin/buckler` (ensure `~/.julia/bin` is on y
 
 ```bash
 buckler buckle flat.gro buckled.gro 0.9
-# Legacy shorthand also works:
-buckler flat.gro buckled.gro 0.9
 ```
 
 **Julia API:**
@@ -70,7 +68,12 @@ buckler curvature topology.pdb run1.xtc run2.xtc run3.xtc -o curvatures.txt
 buckler curvature topology.pdb traj.xtc -o curvatures.txt --nbins 36 --max-mode 3
 ```
 
-Run `buckler curvature --help` for optional topology overrides (`--backbone`, `--tail-atoms`, `--lipid-resnames`, `--chain`, `--segid`).
+Optional topology selection overrides (auto-detected by default for Martini and all-atom PDBs):
+- `--backbone <name>`: atom/bead name used to identify peptide residues (default: `BB` or protein `CA`).
+- `--tail-atoms <csv>`: comma-separated atom/bead names treated as lipid acyl-chain tails.
+- `--lipid-resnames <csv>`: comma-separated residue names to include as lipids.
+- `--chain <id>`: restrict peptide backbone selection to a specific PDB chain ID.
+- `--segid <id>`: restrict peptide backbone selection to a specific PDB segment ID.
 
 **Julia API:**
 
@@ -99,18 +102,16 @@ Supports both Martini (`BB` backbone + acyl-chain beads) and all-atom (`CA` back
 
 1. Slices the box along X into $N$ bins (default: closest integer to $L_x$ in nm) and computes the Z-PBC-unwrapped average Z of all lipid acyl-chain beads/atoms at each bin center.
 2. Fits a periodic truncated Fourier series (default $K = 3$ harmonics) to the binned profile:
-   $$z(x) = a_0 + \sum_{k=1}^{K} \left(a_k \cos\frac{2\pi k x}{L_x} + b_k \sin\frac{2\pi k x}{L_x}\right)$$
-3. Locates the peptide midpoint $(x_h, z_h)$ from the middle residue's backbone atom (odd residue count) or periodic midpoint of the two middle residues' backbone atoms (even residue count), and finds the closest point $(x^*, z(x^*))$ on the fitted curve in direct X–Z plane distance.
+
+   ```math
+   z(x) = a_0 + \sum_{k=1}^{K} \left(a_k \cos\frac{2\pi k x}{L_x} + b_k \sin\frac{2\pi k x}{L_x}\right)
+   ```
+
+3. Locates the peptide midpoint $(x_h, z_h)$ from the middle residue's backbone atom (odd residue count) or periodic midpoint of the two middle residues' backbone atoms (even residue count), and finds the closest point $(x^{\ast}, z(x^{\ast}))$ on the fitted curve in direct X–Z plane distance.
 4. Evaluates the upper-leaflet signed curvature in $\text{nm}^{-1}$ (crest $> 0$, trough $< 0$):
-   $$\kappa(x^*) = \frac{-z''(x^*)}{\left(1 + z'(x^*)^2\right)^{3/2}}$$
+
+   ```math
+   \kappa(x^{\ast}) = \frac{-z''(x^{\ast})}{\left(1 + z'(x^{\ast})^2\right)^{3/2}}
+   ```
+
    and writes one value per line to the output file.
-
-## Testing
-
-```bash
-julia --project=. -e 'using Pkg; Pkg.test()'
-```
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
